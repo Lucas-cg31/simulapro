@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>SimulaConstrutora PRO</title>
+<style>
+/* ===== Reset & Base ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#eef2f7;color:#1e293b;min-height:100vh;padding-bottom:80px;line-height:1.5}
+:root{
+  --b9:#0f1f4b;--b8:#1e3a8a;--b7:#1d4ed8;--b6:#2563eb;--b5:#3b82f6;--b1:#dbeafe;--b0:#eff6ff;
+  --o6:#ea580c;--o5:#f97316;--o1:#ffedd5;--o0:#fff7ed;
+  --g7:#15803d;--g6:#16a34a;--g1:#dcfce7;--g0:#f0fdf4;
+  --r6:#dc2626;--r1:#fee2e2;
+  --a6:#d97706;--a1:#fef3c7;
+  --s8:#1e293b;--s7:#334155;--s6:#475569;--s5:#64748b;--s4:#94a3b8;--s3:#cbd5e1;--s2:#e2e8f0;--s1:#f1f5f9;--s0:#f8fafc;
+  --rad:14px;--sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);--shm:0 4px 14px rgba(0,0,0,.09)
+}
+
+/* ===== LOGIN SCREEN ===== */
+#loginScreen{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#0f1f4b 0%,#1e3a8a 50%,#1d4ed8 100%);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .4s ease
+}
+#loginScreen.hidden{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.login-box{
+  background:#fff;border-radius:24px;width:100%;max-width:400px;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;
+  animation:slideUp .4s ease
+}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.login-hdr{
+  background:linear-gradient(135deg,#0f1f4b,#1d4ed8);
+  padding:32px 28px 24px;text-align:center
+}
+.login-logo{width:56px;height:56px;background:var(--o5);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;box-shadow:0 4px 14px rgba(249,115,22,.45)}
+.login-title{color:#fff;font-size:20px;font-weight:700}
+.login-sub{color:rgba(255,255,255,.65);font-size:13px;margin-top:3px}
+.login-body{padding:28px}
+.login-body .fld+.fld{margin-top:14px}
+.login-body .lbl{font-size:13px;font-weight:600;color:var(--s7);margin-bottom:5px;display:block}
+.login-body .inp{font-size:15px;padding:12px 14px}
+.login-error{background:var(--r1);color:var(--r6);border:1px solid #fca5a5;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:500;margin-bottom:12px;display:none}
+.login-error.show{display:block}
+.login-info{background:var(--b0);color:var(--b7);border:1px solid var(--b1);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:500;margin-bottom:12px;display:none}
+.login-info.show{display:block}
+.login-ftr{padding:0 28px 28px;display:flex;flex-direction:column;gap:10px}
+.btn-login{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:filter .15s,transform .1s;font-family:inherit}
+.btn-login:active{transform:scale(.97)}
+.btn-login.primary{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.btn-login.primary:hover{filter:brightness(1.08)}
+.btn-login.secondary{background:var(--s1);color:var(--s7);border:1.5px solid var(--s3)}
+.btn-login.secondary:hover{background:var(--s2)}
+.btn-login.ghost{background:transparent;color:var(--b6);font-size:13px;padding:8px;font-weight:500}
+.btn-login.ghost:hover{text-decoration:underline}
+.login-divider{display:flex;align-items:center;gap:10px;margin:2px 0}
+.login-divider::before,.login-divider::after{content:'';flex:1;border-top:1px solid var(--s2)}
+.login-divider span{font-size:11px;color:var(--s4)}
+
+/* ===== MODAL REGISTRO / RECUPERAÇÃO ===== */
+#modalReg,#modalRec{display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,31,75,.55);align-items:center;justify-content:center;padding:16px}
+#modalReg.open,#modalRec.open{display:flex}
+
+/* ===== Layout ===== */
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+main>.card,.mt{margin-top:16px}
+main{padding-top:20px}
+
+/* ===== Header ===== */
+.hdr{background:linear-gradient(135deg,#0f1f4b,#1e3a8a 55%,#1d4ed8);position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-ico{width:42px;height:42px;background:var(--o5);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 8px rgba(249,115,22,.4)}
+.brand-nm{color:#fff;font-size:17px;font-weight:700;line-height:1.2}
+.brand-sb{color:rgba(255,255,255,.6);font-size:11px}
+.hdr-btns{display:flex;gap:8px}
+.hbtn{background:rgba(255,255,255,.13);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;position:relative}
+.hbtn:hover{background:rgba(255,255,255,.22)}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--o5);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* ===== Card ===== */
+.card{background:#fff;border:1px solid var(--s2);border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--s1);background:rgba(248,250,252,.75)}
+.ct{font-size:15px;font-weight:600;color:var(--s8)}
+.cb{padding:18px}
+.sy>*+*{margin-top:13px}
+
+/* ===== Fields ===== */
+.fld{display:flex;flex-direction:column;gap:5px}
+.lbl{font-size:12.5px;font-weight:500;color:var(--s6)}
+.lo{font-size:11px;color:var(--s4);font-weight:400}
+.inp{width:100%;border:1.5px solid var(--s3);border-radius:10px;padding:10px 13px;font-size:16px;color:var(--s8);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;-webkit-text-size-adjust:100%;font-family:inherit}
+.inp:focus{border-color:var(--b5);box-shadow:0 0 0 3px rgba(59,130,246,.11)}
+.inp[readonly]{background:var(--b0);border-color:var(--b1);color:var(--b8);font-weight:600;cursor:default}
+.inp[readonly].or{background:var(--o0);border-color:var(--o1);color:var(--o6)}
+.pfxw{position:relative}
+.pfxw .pfx{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--s5);font-size:13px;font-weight:500;pointer-events:none}
+.pfxw .inp{padding-left:36px}
+.pfxw .sfx{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--s4);font-size:13px;pointer-events:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+
+/* Toggle group */
+.tgg{display:flex;align-items:stretch}
+.tgb{display:flex;border:1.5px solid var(--s3);border-right:none;border-radius:10px 0 0 10px;overflow:hidden;flex-shrink:0}
+.tb{padding:0 13px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:var(--s1);color:var(--s6);transition:background .12s,color .12s}
+.tb.on{background:var(--b6);color:#fff}
+.tb+.tb{border-left:1px solid var(--s3)}
+
+/* ===== Range ===== */
+.sw{display:flex;flex-direction:column;gap:6px}
+.sr{display:flex;justify-content:space-between;align-items:center}
+.sl{font-size:13px;color:var(--s7)}
+.sv{font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px}
+.sv.b{background:var(--b1);color:var(--b7)}
+.sv.o{background:var(--o1);color:var(--o6)}
+input[type=range]{width:100%;height:6px;border-radius:3px;appearance:none;-webkit-appearance:none;cursor:pointer;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--b6);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+
+/* Dist bar */
+.dbw{margin-top:10px}
+.db{height:28px;border-radius:8px;overflow:hidden;display:flex}
+.dbp{background:linear-gradient(90deg,#1d4ed8,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;transition:width .35s ease;min-width:40px}
+.dbc{flex:1;background:linear-gradient(90deg,#f97316,#fbbf24);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;min-width:40px}
+.dlg{display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:var(--s5)}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 18px;border:none;border-radius:var(--rad);font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s,filter .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-b{background:var(--b6);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.28)}
+.btn-b:hover{filter:brightness(1.08)}
+.btn-o{background:var(--o5);color:#fff;box-shadow:0 4px 12px rgba(249,115,22,.28)}
+.btn-o:hover{filter:brightness(1.08)}
+.btn-g{background:var(--g6);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.28)}
+.btn-g:hover{filter:brightness(1.08)}
+.btn-ol{background:#fff;color:var(--s7);border:1.5px solid var(--s3)}
+.btn-ol:hover{background:var(--s0)}
+.btn-wa{background:#25d366;color:#fff;box-shadow:0 4px 12px rgba(37,211,102,.28)}
+.btn-wa:hover{filter:brightness(1.06)}
+.btn-sv{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.28)}
+.btn-sv:hover{filter:brightness(1.08)}
+.agrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* ===== Pills ===== */
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:600}
+.pb{background:var(--b1);color:var(--b7)}
+.po{background:var(--o1);color:var(--o6)}
+.pg{background:var(--g1);color:var(--g7)}
+.pr{background:var(--r1);color:var(--r6)}
+.ps{background:var(--s1);color:var(--s7)}
+.pa{background:var(--a1);color:var(--a6)}
+
+/* ===== KPI Cards ===== */
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kcard{border:1.5px solid var(--s2);border-radius:12px;padding:14px 12px;text-align:center}
+.kcard.kb{background:linear-gradient(135deg,var(--b0),#fff);border-color:var(--b1)}
+.kcard.ko{background:linear-gradient(135deg,var(--o0),#fff);border-color:var(--o1)}
+.kcard.kg{background:linear-gradient(135deg,var(--g0),#fff);border-color:var(--g1)}
+.kcard.kv{background:linear-gradient(135deg,#f5f3ff,#fff);border-color:#ddd6fe}
+.klbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--s5);font-weight:600}
+.kval{font-size:19px;font-weight:700;margin-top:4px;line-height:1.1}
+.ksub{font-size:11px;color:var(--s5);margin-top:3px}
+.kwide{grid-column:1/-1}
+.kval.kb{color:var(--b8)}
+.kval.ko{color:var(--o6)}
+.kval.kg{color:var(--g7)}
+.kval.kv{color:#6d28d9}
+
+/* Dates summary under KPIs */
+.dates-box{border:1px solid var(--s2);border-radius:10px;background:var(--s0);padding:12px 14px;margin-top:2px}
+.dates-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--s2)}
+.dates-row:last-child{border-bottom:none;padding-bottom:0}
+.dates-lbl{color:var(--s6)}
+.dates-val{font-weight:600;color:var(--s8)}
+
+/* Total box */
+.tbox{background:linear-gradient(135deg,var(--g0),#fff);border:2px solid var(--g1);border-radius:12px;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.tbox-l{font-size:14px;font-weight:700;color:var(--s8)}
+.tbox-v{font-size:25px;font-weight:700;color:var(--g7)}
+
+/* Alert */
+.alrt{border-radius:10px;padding:10px 13px;font-size:12.5px}
+.aw{background:var(--a1);color:var(--a6);border:1px solid #fde68a}
+.ai{background:var(--b0);color:var(--b7);border:1px solid var(--b1)}
+
+/* Toggle switch */
+.tsw{position:relative;width:44px;height:24px;border-radius:12px;background:var(--s3);border:none;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tsw.on{background:var(--g6)}
+.tkn{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:left .2s;pointer-events:none}
+.tsw.on .tkn{left:22px}
+
+/* ===== Individual Parcelas ===== */
+.indiv-toggle{display:flex;align-items:center;justify-content:space-between;background:var(--s0);border:1.5px solid var(--s2);border-radius:10px;padding:10px 14px;cursor:pointer;transition:border-color .15s}
+.indiv-toggle:hover{border-color:var(--b5)}
+.indiv-toggle.active{border-color:var(--b5);background:var(--b0)}
+.indiv-toggle .itl{font-size:13px;font-weight:600;color:var(--s7)}
+.indiv-toggle.active .itl{color:var(--b7)}
+.indiv-toggle .itp{font-size:11.5px;color:var(--s5);margin-top:1px}
+.indiv-panel{display:none;border:1.5px solid var(--b1);border-radius:10px;background:var(--b0);padding:12px;margin-top:4px}
+.indiv-panel.open{display:block}
+.indiv-panel .ip-hdr{font-size:12px;font-weight:700;color:var(--b7);margin-bottom:8px}
+.indiv-panel .ip-scroll{max-height:220px;overflow-y:auto}
+.indiv-row{display:flex;align-items:center;gap:8px;padding:3px 0}
+.indiv-row .ip-lbl{font-size:12px;color:var(--s5);width:28px;flex-shrink:0;text-align:right}
+.indiv-row .pfxw{flex:1}
+.indiv-row .pfxw .inp{font-size:13px;padding:7px 7px 7px 30px}
+.indiv-row .pfxw .pfx{font-size:11px}
+.indiv-sum{margin-top:8px;padding-top:8px;border-top:1px solid var(--b1);display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--b8)}
+
+/* ===== Modal ===== */
+.mo{display:none;position:fixed;inset:0;z-index:200;background:rgba(15,31,75,.55);align-items:center;justify-content:center;padding:16px}
+.mo.open{display:flex}
+.mbox{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.12);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:su .25s ease}
+@keyframes su{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mhdr{background:linear-gradient(135deg,var(--b9),var(--b7));padding:18px 22px;border-radius:18px 18px 0 0}
+.mhdr h3{color:#fff;font-size:16px;font-weight:700}
+.mhdr p{color:rgba(255,255,255,.65);font-size:12px;margin-top:2px}
+.mbdy{padding:18px 22px}
+.mftr{padding:0 22px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background .12s}
+.crow:hover{background:var(--s0)}
+.crow input[type=checkbox]{width:18px;height:18px;accent-color:var(--b6);cursor:pointer;flex-shrink:0}
+.crow span{font-size:13.5px;font-weight:500;color:var(--s7)}
+
+/* ===== Parcelas Corrigidas ===== */
+.pc-wrap{margin-top:12px}
+.pc-title{font-size:13px;font-weight:700;margin-bottom:6px}
+.pc-title.bl{color:var(--b7)}
+.pc-title.or{color:var(--o6)}
+.pc-scroll{max-height:200px;overflow-y:auto;border:1px solid var(--s2);border-radius:8px}
+.pc-table{width:100%;border-collapse:collapse;font-size:12px}
+.pc-table th{background:var(--b8);color:#fff;padding:6px 10px;text-align:left;font-size:11px;font-weight:600;position:sticky;top:0}
+.pc-table td{padding:6px 10px;border-bottom:1px solid var(--s1);color:var(--s7)}
+.pc-table tr:nth-child(even) td{background:var(--s0)}
+.pc-table tr.pc-yr td{background:var(--b0)!important;font-weight:700;color:var(--b7)}
+.pc-table th:last-child,.pc-table td:last-child{text-align:right}
+.pc-scroll.or-theme .pc-table th{background:var(--o6)}
+.pc-scroll.or-theme .pc-table tr.pc-yr td{background:var(--o0)!important;color:var(--o6)}
+
+/* Fase blocks */
+.fb{padding:12px 0;border-bottom:1px dashed var(--s2)}
+.fb:last-child{border-bottom:none;padding-bottom:0}
+.fbt{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;color:var(--s8);margin-bottom:7px}
+.fbr{display:flex;flex-direction:column;gap:4px}
+.fbrow{display:flex;justify-content:space-between;font-size:13px;color:var(--s6)}
+.fbrow span:last-child{font-weight:500;color:var(--s8)}
+.fbs{display:flex;justify-content:space-between;margin-top:7px;padding-top:7px;border-top:1px solid var(--s2);font-weight:700;font-size:14px}
+.pr-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+
+/* Composição */
+.ci+.ci{margin-top:9px}
+.cr{display:flex;justify-content:space-between;font-size:12.5px;color:var(--s7);margin-bottom:3px}
+.cbg{height:6px;background:var(--s1);border-radius:3px;overflow:hidden}
+.cf{height:100%;border-radius:3px;transition:width .4s ease}
+
+/* Progress bar */
+.pb2{height:8px;background:var(--s1);border-radius:4px;overflow:hidden}
+.pf{height:100%;border-radius:4px;transition:width .4s}
+.pf.g{background:var(--g6)}.pf.r{background:var(--r6)}.pf.o{background:var(--o5)}
+
+/* Timeline */
+.tl{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:4px 0}
+.tln{flex-shrink:0;border-radius:8px;padding:6px 10px;text-align:center;box-shadow:var(--sh)}
+.tln.dk{background:var(--b9);color:#fff}
+.tln.ky{background:var(--s8);color:#fff;font-size:16px;padding:8px}
+.tln.dn{background:var(--g6);color:#fff;font-size:16px;padding:8px}
+.tls{flex:1;min-width:70px;border-radius:8px;padding:7px 10px;text-align:center}
+.tls.bl{background:linear-gradient(90deg,var(--b7),var(--b5))}
+.tls.or{background:linear-gradient(90deg,var(--o5),#fbbf24)}
+.tlq{font-size:11px;font-weight:700;color:#fff}
+.tld{font-size:10px;color:rgba(255,255,255,.85)}
+.tll{font-size:9.5px;font-weight:700;line-height:1.1;color:rgba(255,255,255,.9)}
+.tlv{font-size:9.5px;color:rgba(255,255,255,.8)}
+
+/* Int dates */
+.idr{display:flex;align-items:center;gap:8px}
+.idn{font-size:12px;color:var(--s5);width:24px;flex-shrink:0;text-align:right}
+
+/* ===== Responsive ===== */
+@media(max-width:560px){
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .kgrid{grid-template-columns:1fr 1fr}
+  .agrid{grid-template-columns:1fr}
+  .kval{font-size:16px}
+  .tbox-v{font-size:20px}
+}
+@media print{
+  .hdr,.agrid,.mo,.no-print{display:none!important}
+  body{background:#fff;padding:0}
+  .card{box-shadow:none;border:1px solid var(--s2);margin-top:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== TELA DE LOGIN ===================== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-hdr">
+      <div class="login-logo">🏗️</div>
+      <div class="login-title">SimulaConstrutora PRO</div>
+      <div class="login-sub">Financiamento Direto · Gestão de Simulações</div>
+    </div>
+    <div class="login-body" id="loginBody">
+      <div class="login-error" id="loginError"></div>
+      <div class="login-info" id="loginInfo"></div>
+      <div class="fld">
+        <label class="lbl" for="loginEmail">E-mail</label>
+        <input id="loginEmail" type="email" class="inp" placeholder="seu@email.com" autocomplete="email"/>
+      </div>
+      <div class="fld">
+        <label class="lbl" for="loginSenha">Senha</label>
+        <input id="loginSenha" type="password" class="inp" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+    </div>
+    <div class="login-ftr">
+      <button class="btn-login primary" onclick="Login.entrar()">Entrar</button>
+      <div class="login-divider"><span>ou</span></div>
+      <button class="btn-login secondary" onclick="Login.abrirRegistro()">✨ Criar Conta</button>
+      <button class="btn-login ghost" onclick="Login.recuperar()">Esqueci minha senha</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CRIAR CONTA -->
+<div id="modalReg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <div class="mhdr"><h3>✨ Criar Conta</h3><p>Preencha os dados para se cadastrar</p></div>
+    <div class="mbdy sy">
+      <div class="login-error" id="regError"></div>
+      <div class="fld"><label class="lbl">Nome</label><input id="regNome" type="text" class="inp" placeholder="Seu nome completo"/></div>
+      <div class="fld"><label class="lbl">E-mail</label><input id="regEmail" type="email" class="inp" placeholder="seu@email.com"/></div>
+      <div class="fld"><label class="lbl">Senha</label><input id="regSenha" type="password" class="inp" placeholder="Mínimo 6 caracteres"/></div>
+      <div class="fld"><label class="lbl">Confirmar Senha</label><input id="regSenha2" type="password" class="inp" placeholder="Repita a senha"/></div>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-ol" onclick="document.getElementById('modalReg').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-b" onclick="Login.registrar()">✨ Criar Conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RECUPERAR SENHA -->
+<div id="modalRec" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <div class="mhdr"><h3>🔑 Recuperar Senha</h3><p>Informe seu e-mail cadastrado</p></div>
+    <div class="mbdy sy">
+      <div class="login-info" id="recInfo" style="display:none"></div>
+      <div class="fld"><label class="lbl">E-mail</label><input id="recEmail" type="email" class="inp" placeholder="seu@email.com"/></div>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-ol" onclick="document.getElementById('modalRec').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-b" onclick="Login.enviarRec()">📧 Enviar Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="hdr no-print">
+  <div class="hdr-in">
+    <div class="brand">
+      <div class="brand-ico">🏗️</div>
+      <div>
+        <div class="brand-nm">SimulaConstrutora PRO</div>
+        <div class="brand-sb">Financiamento Direto</div>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hbtn" onclick="App.nova()">＋ Nova</button>
+      <button class="hbtn" id="hdrSalvas" onclick="App.salvar()">💾 <span id="badgeSalvas" class="badge">0</span></button>
+      <button class="hbtn" onclick="Login.sair()" title="Sair">🚪</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- CLIENTE -->
+<div class="card mt">
+  <div class="ch"><span class="ct">👤 Cliente</span></div>
+  <div class="cb sy">
+    <div class="g2">
+      <div class="fld"><label class="lbl" for="nome">Nome</label><input id="nome" type="text" class="inp" placeholder="Nome completo do cliente"/></div>
+      <div class="fld"><label class="lbl" for="renda">Renda Mensal</label>
+        <div class="pfxw"><span class="pfx">R$</span><input id="renda" type="text" inputmode="decimal" class="inp money" placeholder="0,00"/></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl" for="empreendimento">Empreendimento</label><input id="empreendimento" type="text" class="inp" placeholder="Nome do empreendimento"/></div>
+      <div class="fld"><label class="lbl" for="unidade">Unidade</label><input id="unidade" type="text" class="inp" placeholder="Ex: 2 Quartos · Bloco A · 3º andar"/></div>
+    </div>
+  </div>
+</div>
+
+<!-- IMÓVEL -->
+<div class="card mt">
+  <div class="ch"><span class="ct">🏷️ Dados do Imóvel</span><span id="pillM2" class="pill ps" style="display:none"></span></div>
+  <div class="cb sy">
+    <div class="g2">
+      <div class="fld"><label class="lbl" for="precoCheio">Preço de Tabela</label>
+        <div class="pfxw"><span class="pfx">R$</span><input id="precoCheio" type="text" inputmode="decimal" class="inp money" placeholder="0,00"/></div>
+      </div>
+      <div class="fld"><label class="lbl">Desconto</label>
+        <div class="tgg">
+          <div class="tgb"><button class="tb on" id="btnDP" onclick="App.setDesc('%')">%</button><button class="tb" id="btnDR" onclick="App.setDesc('R$')">R$</button></div>
+          <div class="pfxw" style="flex:1;position:relative">
+            <span class="pfx" id="dPfx" style="display:none">R$</span>
+            <input id="descInput" type="text" inputmode="decimal" class="inp" value="0" style="border-radius:0 10px 10px 0;border-left:none"/>
+            <span class="sfx" id="dSfx">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fld">
+      <label class="lbl">Preço Final</label>
+      <input id="precoFinal" readonly class="inp" placeholder="Informe o preço de tabela"/>
+      <div id="ecoLbl" style="font-size:12px;color:var(--g7);font-weight:600;margin-top:3px;display:none"></div>
+    </div>
+    <div class="fld" style="max-width:200px">
+      <label class="lbl" for="tamanho">Área Privativa <span class="lo">(opcional)</span></label>
+      <div class="pfxw"><input id="tamanho" type="number" min="0" placeholder="0" class="inp" style="padding-right:40px"/><span class="sfx">m²</span></div>
+      <div id="m2help" style="font-size:11.5px;color:var(--s4);display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DISTRIBUIÇÃO -->
+<div class="card mt">
+  <div class="ch"><span class="ct">⚙️ Distribuição</span><span id="distOk" class="pill pg">✅ 55% + 45%</span></div>
+  <div class="cb sy">
+    <div class="sw">
+      <div class="sr"><span class="sl">🏗️ Durante a Obra</span><span id="lblObra" class="sv b">55%</span></div>
+      <input id="pctObra" type="range" min="0" max="100" value="55" style="background:linear-gradient(90deg,#3b82f6 55%,#e2e8f0 55%)"/>
+    </div>
+    <div class="dbw">
+      <div class="db"><div class="dbp" id="dbP" style="width:55%">🏗️ 55%</div><div class="dbc" id="dbC">🔑 45%</div></div>
+      <div class="dlg"><span>Pré-Chaves</span><span>Pós-Chaves</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE 1 -->
+<div class="card mt">
+  <div class="ch"><span class="ct">🏗️ Durante a Obra</span><span id="badgeO" class="pill pb">55%</span></div>
+  <div class="cb sy">
+    <div class="g2">
+      <div class="fld"><label class="lbl">Total Fase 1</label><input id="totalObra" readonly class="inp"/></div>
+      <div class="fld"><label class="lbl">Entrada (ATO)</label>
+        <div class="tgg">
+          <div class="tgb"><button class="tb on" id="btnAP" onclick="App.setEnt('%')">%</button><button class="tb" id="btnAR" onclick="App.setEnt('R$')">R$</button></div>
+          <div class="pfxw" style="flex:1;position:relative">
+            <span class="pfx" id="aPfx" style="display:none">R$</span>
+            <input id="entInput" type="text" inputmode="decimal" class="inp" value="10" style="border-radius:0 10px 10px 0;border-left:none"/>
+            <span class="sfx" id="aSfx">%</span>
+          </div>
+        </div>
+        <input id="entValor" readonly class="inp" style="margin-top:6px"/>
+        <div id="entEquiv" style="font-size:11.5px;color:var(--s4);display:none"></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl">Parcelas Mensais</label>
+        <div class="pfxw"><input id="parcObra" type="number" min="0" value="39" class="inp" style="padding-right:28px"/><span class="sfx">x</span></div>
+        <input id="parcObraVal" readonly class="inp" style="margin-top:6px"/>
+      </div>
+      <div class="fld"><label class="lbl">Início</label>
+        <input id="iniObra" type="month" value="2026-07" class="inp"/>
+        <label class="lbl" style="margin-top:6px">Término</label>
+        <input id="fimObra" readonly class="inp"/>
+      </div>
+    </div>
+    <!-- PARCELAS INDIVIDUAIS FASE 1 -->
+    <div>
+      <div class="indiv-toggle" id="toggleIndivO" onclick="App.toggleIndivO()">
+        <div>
+          <div class="itl">📊 Parcelas com valores individuais</div>
+          <div class="itp">Ative para definir valores diferentes por mês na Fase 1</div>
+        </div>
+        <button class="tsw" id="tswIndivO"><span class="tkn"></span></button>
+      </div>
+      <div class="indiv-panel" id="panelIndivO">
+        <div class="ip-hdr">💡 Define o valor de cada parcela mensal individualmente</div>
+        <div class="ip-scroll" id="scrollIndivO"></div>
+        <div class="indiv-sum"><span>Soma das parcelas</span><span id="somaIndivO">R$ 0,00</span></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl">Intermediárias (anuais)</label>
+        <div class="pfxw"><input id="intObraQtd" type="number" min="0" max="10" value="3" class="inp" style="padding-right:28px"/><span class="sfx">x</span></div>
+      </div>
+      <div class="fld"><label class="lbl">Valor de cada</label>
+        <div class="pfxw"><span class="pfx">R$</span><input id="intObraVal" type="text" inputmode="decimal" class="inp money" value="10.000,00"/></div>
+      </div>
+    </div>
+    <div class="fld">
+      <label class="lbl">📅 Datas das Intermediárias <span class="lo">— vazio = automático</span></label>
+      <div id="dtObra" class="sy" style="margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE 2 -->
+<div class="card mt">
+  <div class="ch"><span class="ct">🔑 Após as Chaves</span><span id="badgeC" class="pill po">45%</span></div>
+  <div class="cb sy">
+    <div class="g2">
+      <div class="fld"><label class="lbl">Total Fase 2</label><input id="totalChaves" readonly class="inp or"/></div>
+      <div class="fld"><label class="lbl">Parcelas Mensais</label>
+        <div class="pfxw"><input id="parcChaves" type="number" min="0" value="40" class="inp" style="padding-right:28px"/><span class="sfx">x</span></div>
+        <input id="parcChavesVal" readonly class="inp" style="margin-top:6px"/>
+      </div>
+    </div>
+    <!-- PARCELAS INDIVIDUAIS FASE 2 -->
+    <div>
+      <div class="indiv-toggle" id="toggleIndivC" onclick="App.toggleIndivC()">
+        <div>
+          <div class="itl">📊 Parcelas com valores individuais</div>
+          <div class="itp">Ative para definir valores diferentes por mês na Fase 2</div>
+        </div>
+        <button class="tsw" id="tswIndivC"><span class="tkn"></span></button>
+      </div>
+      <div class="indiv-panel" id="panelIndivC">
+        <div class="ip-hdr">💡 Define o valor de cada parcela mensal individualmente</div>
+        <div class="ip-scroll" id="scrollIndivC"></div>
+        <div class="indiv-sum"><span>Soma das parcelas</span><span id="somaIndivC">R$ 0,00</span></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl">Início</label><input id="iniChaves" type="month" value="2029-10" class="inp"/></div>
+      <div class="fld"><label class="lbl">Término</label><input id="fimChaves" readonly class="inp"/></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label class="lbl">Intermediárias (opcionais)</label>
+        <div class="pfxw"><input id="intChavesQtd" type="number" min="0" max="10" value="3" class="inp" style="padding-right:28px"/><span class="sfx">x</span></div>
+      </div>
+      <div class="fld"><label class="lbl">Valor de cada</label>
+        <div class="pfxw"><span class="pfx">R$</span><input id="intChavesVal" type="text" inputmode="decimal" class="inp money" value="10.000,00"/></div>
+      </div>
+    </div>
+    <div class="fld">
+      <label class="lbl">📅 Datas das Intermediárias <span class="lo">— vazio = automático</span></label>
+      <div id="dtChaves" class="sy" style="margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CORREÇÃO MONETÁRIA -->
+<div class="card mt">
+  <div class="ch">
+    <span class="ct">📈 Correção Monetária</span>
+    <button id="tswBtn" class="tsw" onclick="App.toggleCorr()" aria-label="Ativar correção"><span class="tkn"></span></button>
+  </div>
+  <div class="cb">
+    <div id="corrOff" class="alrt ai">Ative para aplicar INCC (pré-chaves) e IGPM (pós-chaves) na simulação.</div>
+    <div id="corrOn" style="display:none" class="sy">
+      <div class="g2">
+        <div class="fld">
+          <label class="lbl" for="incc">INCC <span class="lo">— pré-chaves (% a.m.)</span></label>
+          <div class="pfxw"><input id="incc" type="text" inputmode="decimal" class="inp pct" value="0,50" style="padding-right:28px"/><span class="sfx">%</span></div>
+          <div style="font-size:11.5px;color:var(--s4);margin-top:2px">Corrige parcelas durante a obra</div>
+        </div>
+        <div class="fld">
+          <label class="lbl" for="igpm">IGPM <span class="lo">— pós-chaves (% a.m.)</span></label>
+          <div class="pfxw"><input id="igpm" type="text" inputmode="decimal" class="inp pct" value="0,40" style="padding-right:28px"/><span class="sfx">%</span></div>
+          <div style="font-size:11.5px;color:var(--s4);margin-top:2px">Corrige parcelas após entrega</div>
+        </div>
+      </div>
+
+      <!-- Parcelas mensais corrigidas Fase 1 -->
+      <div class="pc-wrap">
+        <div class="pc-title bl">🏗️ Parcelas Mensais Corrigidas — Fase 1 (INCC)</div>
+        <div class="pc-scroll" id="pcObra">
+          <table class="pc-table"><thead><tr><th>Mês</th><th>Parcela Corrigida</th><th>Variação</th></tr></thead>
+          <tbody id="pcObraTbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Parcelas mensais corrigidas Fase 2 -->
+      <div class="pc-wrap">
+        <div class="pc-title or">🔑 Parcelas Mensais Corrigidas — Fase 2 (IGPM)</div>
+        <div class="pc-scroll or-theme" id="pcChaves">
+          <table class="pc-table"><thead><tr><th>Mês</th><th>Parcela Corrigida</th><th>Variação</th></tr></thead>
+          <tbody id="pcChavesTbody"></tbody></table>
+        </div>
+      </div>
+
+      <div class="alrt aw">⚠️ Estimativa com índices constantes projetados. Valores reais variam conforme divulgação mensal.</div>
+    </div>
+  </div>
+</div>
+
+<!-- AÇÕES -->
+<div class="agrid mt no-print">
+  <button class="btn btn-o" onclick="App.abrirPdf()">📄 Gerar PDF</button>
+  <button class="btn btn-sv" onclick="App.salvarSim()">💾 Salvar Simulação</button>
+  <button class="btn btn-wa" onclick="App.copiarWA()">📲 Copiar WhatsApp</button>
+</div>
+
+<!-- RESUMO EXECUTIVO -->
+<div class="card mt">
+  <div class="ch"><span class="ct">📋 Resumo Executivo</span><span id="badgeViavel" class="pill pg">✅ Viável</span></div>
+  <div class="cb sy">
+
+    <!-- 5 KPI cards -->
+    <div class="kgrid">
+      <div class="kcard kb kwide">
+        <div class="klbl">Valor do Imóvel</div>
+        <div id="kImovel" class="kval kb">—</div>
+        <div id="kImovelSub" class="ksub" style="display:none"></div>
+      </div>
+      <div class="kcard kb">
+        <div class="klbl">🏗️ Pré-Chaves</div>
+        <div id="kPre" class="kval kb">—</div>
+        <div id="kPreSub" class="ksub"></div>
+      </div>
+      <div class="kcard ko">
+        <div class="klbl">🔑 Pós-Chaves</div>
+        <div id="kPos" class="kval ko">—</div>
+        <div id="kPosSub" class="ksub"></div>
+      </div>
+      <div class="kcard kg kwide">
+        <div class="klbl">💰 Total Nominal</div>
+        <div id="kNom" class="kval kg">—</div>
+        <div id="kNomSub" class="ksub"></div>
+      </div>
+      <div class="kcard kv kwide" id="kCorrCard" style="display:none">
+        <div class="klbl">📈 Total Corrigido (INCC + IGPM)</div>
+        <div id="kCorr" class="kval kv">—</div>
+        <div id="kCorrSub" class="ksub"></div>
+      </div>
+    </div>
+
+    <!-- Datas detalhadas -->
+    <div>
+      <div style="font-size:13px;font-weight:600;color:var(--s8);margin-bottom:7px">📅 Datas da Simulação</div>
+      <div class="dates-box">
+        <div class="dates-row">
+          <span class="dates-lbl">💵 Entrada (ATO)</span>
+          <span id="dAto" class="dates-val">—</span>
+        </div>
+        <div class="dates-row">
+          <span class="dates-lbl">🏗️ Mensais Obra</span>
+          <span id="dMensO" class="dates-val">—</span>
+        </div>
+        <div id="dIntObraRows"></div>
+        <div class="dates-row">
+          <span class="dates-lbl">🔑 Mensais Chaves</span>
+          <span id="dMensC" class="dates-val">—</span>
+        </div>
+        <div id="dIntChavesRows"></div>
+      </div>
+    </div>
+
+    <!-- Fase 1 detalhe -->
+    <div class="fb">
+      <div class="fbt"><span>🏗️ Fase 1 — Obra</span><span id="rTotO" style="color:var(--b7)"></span></div>
+      <div class="fbr">
+        <div class="fbrow"><span id="rEntLbl">💵 Entrada</span><span id="rEntVal"></span></div>
+        <div class="fbrow"><span id="rMensOLbl">📅 Mensais</span><span id="rMensOVal"></span></div>
+        <div class="fbrow" id="rowIO" style="display:none"><span id="rIntOLbl">📌 Intermediárias</span><span id="rIntOVal"></span></div>
+      </div>
+      <div class="fbs"><span>Subtotal</span><span id="rSubO"></span></div>
+      <div class="pr-row" id="pillsO"></div>
+    </div>
+
+    <!-- Fase 2 detalhe -->
+    <div class="fb">
+      <div class="fbt"><span>🔑 Fase 2 — Chaves</span><span id="rTotC" style="color:var(--o6)"></span></div>
+      <div class="fbr">
+        <div class="fbrow"><span id="rMensCLbl">📅 Mensais</span><span id="rMensCVal"></span></div>
+        <div class="fbrow" id="rowIC" style="display:none"><span id="rIntCLbl">📌 Intermediárias</span><span id="rIntCVal"></span></div>
+      </div>
+      <div class="fbs"><span>Subtotal</span><span id="rSubC"></span></div>
+      <div class="pr-row" id="pillsC"></div>
+    </div>
+
+    <!-- Total -->
+    <div class="tbox"><span class="tbox-l">💰 Total Geral</span><span id="rTotal" class="tbox-v">—</span></div>
+
+    <!-- Bloco correção -->
+    <div id="blocoCorr" style="display:none;background:linear-gradient(135deg,#f5f3ff,#fff);border:1.5px solid #ddd6fe;border-radius:12px;padding:15px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:700;font-size:14px;color:#5b21b6">📈 Com Correção Monetária</span>
+        <div id="pillsCorr" style="display:flex;gap:6px"></div>
+      </div>
+      <div id="corrF1" style="font-size:13px;color:var(--s7);margin-bottom:8px"></div>
+      <div id="corrF2" style="font-size:13px;color:var(--s7);padding-top:8px;border-top:1px solid #ddd6fe"></div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #ddd6fe;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700;font-size:14px">💰 Total Corrigido</span>
+        <span id="totalCorr" style="font-size:22px;font-weight:700;color:#6d28d9"></span>
+      </div>
+      <div id="acrescimo" style="font-size:11.5px;color:var(--s5);text-align:right;margin-top:4px"></div>
+    </div>
+
+    <!-- Composição -->
+    <div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:9px">📊 Composição</div>
+      <div id="composicao"></div>
+    </div>
+
+    <!-- Renda -->
+    <div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:7px">💰 Comprometimento de Renda</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--s7);margin-bottom:4px">
+        <span>Parcela mensal / Renda</span><span id="rCompL" style="font-weight:600"></span>
+      </div>
+      <div class="pb2"><div id="rCompB" class="pf g" style="width:0%"></div></div>
+      <div style="margin-top:7px"><span id="rCompP" class="pill pg"></span></div>
+    </div>
+
+    <!-- Timeline -->
+    <div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:7px">📅 Timeline</div>
+      <div class="tl">
+        <div class="tln dk"><div class="tll">ATO</div><div id="tlAto" class="tlv"></div></div>
+        <div class="tls bl"><div id="tlOQ" class="tlq"></div><div id="tlO" class="tld"></div></div>
+        <div class="tln ky">🔑</div>
+        <div class="tls or"><div id="tlCQ" class="tlq"></div><div id="tlC" class="tld"></div></div>
+        <div class="tln dn">✅</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL PDF -->
+<div id="modalPdf" class="mo" onclick="App.fPdf(event)">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <div class="mhdr"><h3>📄 Gerar PDF</h3><p>Selecione as seções</p></div>
+    <div class="mbdy">
+      <label class="crow"><input type="checkbox" id="pCliente" checked/><span>👤 Cliente</span></label>
+      <label class="crow"><input type="checkbox" id="pResumo" checked/><span>💰 Resumo (cards)</span></label>
+      <label class="crow"><input type="checkbox" id="pF1" checked/><span>🏗️ Fase 1 — Obra</span></label>
+      <label class="crow"><input type="checkbox" id="pF2" checked/><span>🔑 Fase 2 — Chaves</span></label>
+      <label class="crow"><input type="checkbox" id="pQuadro" checked/><span>📊 Quadro Geral</span></label>
+      <label class="crow" id="lblPC"><input type="checkbox" id="pCorr"/><span>📈 Correção e Índices</span></label>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-ol" onclick="document.getElementById('modalPdf').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-o" onclick="App.gerarPdf()">📄 Gerar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   LOGIN
+   ============================================================ */
+const Login = {
+  init(){
+    const sess = localStorage.getItem('sc_session')
+    if(sess){ document.getElementById('loginScreen').classList.add('hidden') }
+    document.getElementById('loginSenha').addEventListener('keydown', e=>{ if(e.key==='Enter') Login.entrar() })
+    document.getElementById('loginEmail').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('loginSenha').focus() })
+  },
+  entrar(){
+    const email = document.getElementById('loginEmail').value.trim()
+    const senha = document.getElementById('loginSenha').value
+    const err = document.getElementById('loginError')
+    err.classList.remove('show')
+    if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){ err.textContent='Informe um e-mail válido.'; err.classList.add('show'); return }
+    if(!senha || senha.length < 6){ err.textContent='A senha deve ter ao menos 6 caracteres.'; err.classList.add('show'); return }
+    const contas = JSON.parse(localStorage.getItem('sc_contas')||'{}')
+    if(contas[email]){
+      if(contas[email].senha !== senha){ err.textContent='Senha incorreta.'; err.classList.add('show'); return }
+    } else {
+      // Primeira vez: criar automaticamente (modo demo)
+      contas[email] = { senha, nome: email.split('@')[0] }
+      localStorage.setItem('sc_contas', JSON.stringify(contas))
+    }
+    localStorage.setItem('sc_session', JSON.stringify({ email, nome: contas[email].nome }))
+    document.getElementById('loginScreen').classList.add('hidden')
+  },
+  abrirRegistro(){
+    document.getElementById('modalReg').classList.add('open')
+    document.getElementById('regError').classList.remove('show')
+  },
+  registrar(){
+    const nome = document.getElementById('regNome').value.trim()
+    const email = document.getElementById('regEmail').value.trim()
+    const senha = document.getElementById('regSenha').value
+    const senha2 = document.getElementById('regSenha2').value
+    const err = document.getElementById('regError')
+    err.classList.remove('show')
+    if(!nome){ err.textContent='Informe seu nome.'; err.classList.add('show'); return }
+    if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){ err.textContent='E-mail inválido.'; err.classList.add('show'); return }
+    if(!senha || senha.length < 6){ err.textContent='A senha deve ter ao menos 6 caracteres.'; err.classList.add('show'); return }
+    if(senha !== senha2){ err.textContent='As senhas não coincidem.'; err.classList.add('show'); return }
+    const contas = JSON.parse(localStorage.getItem('sc_contas')||'{}')
+    if(contas[email]){ err.textContent='Este e-mail já está cadastrado.'; err.classList.add('show'); return }
+    contas[email] = { senha, nome }
+    localStorage.setItem('sc_contas', JSON.stringify(contas))
+    localStorage.setItem('sc_session', JSON.stringify({ email, nome }))
+    document.getElementById('modalReg').classList.remove('open')
+    document.getElementById('loginScreen').classList.add('hidden')
+  },
+  recuperar(){
+    document.getElementById('modalRec').classList.add('open')
+    document.getElementById('recInfo').style.display='none'
+  },
+  enviarRec(){
+    const email = document.getElementById('recEmail').value.trim()
+    const info = document.getElementById('recInfo')
+    if(!email){ info.textContent='Informe seu e-mail.'; info.style.display='block'; return }
+    info.textContent='✅ Se o e-mail estiver cadastrado, você receberá as instruções em breve!'
+    info.style.display='block'
+    setTimeout(()=>{ document.getElementById('modalRec').classList.remove('open') }, 2500)
+  },
+  sair(){
+    if(confirm('Deseja sair da sua conta?')){
+      localStorage.removeItem('sc_session')
+      location.reload()
+    }
+  }
+}
+
+/* ============================================================
+   SimulaConstrutora PRO — Script
+   ============================================================ */
+const $ = id => document.getElementById(id)
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2})
+const brlN = v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
+const pBRL = s => { const n=parseFloat(String(s).replace(/R\$\s?/g,'').replace(/\./g,'').replace(',','.')); return isNaN(n)?0:Math.max(0,n) }
+const pPct = s => { const n=parseFloat(String(s).replace(',','.')); return isNaN(n)?0:Math.max(0,n) }
+const p1 = v => v.toFixed(1).replace('.',',')+('%')
+const p2 = v => v.toFixed(2).replace('.',',')+('%')
+const M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
+const ML=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+const addM = (ym,n) => { if(!ym)return ''; const[y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0') }
+const fMA = ym => { if(!ym)return '—'; const[y,m]=ym.split('-').map(Number); return M[m-1]+'/'+y }
+const fLong = ym => { if(!ym)return '—'; const[y,m]=ym.split('-').map(Number); return ML[m-1]+' de '+y }
+const mDiff = (a,b) => { if(!a||!b)return 0; const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number); return Math.max(0,(y2-y1)*12+(m2-m1)) }
+const fSerie = (r,n) => r>0 ? ((1+r)*(Math.pow(1+r,n)-1))/r : n
+const pill = (t,c='ps') => `<span class="pill ${c}" style="font-size:11px">${t}</span>`
+
+let dTipo='%', eTipo='%', corrAtiva=false
+let dO=['2026-12','2027-12','2028-12'], dC=['2029-12','2030-12','2031-12']
+let parcObraIndiv=false, parcChavesIndiv=false
+let valObra=[], valChaves=[]
+window.S={}; window.SC=null
+
+/* ===== Formatação de moeda ao digitar ===== */
+function maskMoney(el){
+  el.addEventListener('input', function(){
+    let raw = this.value.replace(/\D/g,'')
+    if(!raw){ this.value=''; return }
+    let num = parseInt(raw,10)/100
+    this.value = num.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
+  })
+}
+
+/* ===== Formatação de percentual ao digitar ===== */
+function maskPct(el){
+  el.addEventListener('input', function(){
+    // permite apenas dígitos, vírgula e ponto (converte ponto para vírgula)
+    let v = this.value.replace(/[^0-9,.]/g,'').replace('.',',')
+    // evita múltiplas vírgulas
+    const parts = v.split(',')
+    if(parts.length > 2) v = parts[0]+','+parts.slice(1).join('')
+    this.value = v
+  })
+  el.addEventListener('blur', function(){
+    const n = pPct(this.value)
+    if(!isNaN(n)) this.value = n.toFixed(2).replace('.',',')
+    recalc()
+  })
+}
+
+function parseLive(s){
+  const clean=String(s).replace(/[^\d.,]/g,'')
+  const n=parseFloat(clean.replace(/\./g,'').replace(',','.'))
+  return isNaN(n)?0:Math.max(0,n)
+}
+
+/* ===== Parcelas Individuais ===== */
+function renderIndivO(n, sugestao){
+  if(valObra.length !== n){
+    const old = valObra.slice()
+    valObra = Array.from({length:n}, (_,i) => old[i] !== undefined ? old[i] : sugestao)
+  }
+  const cont = $('scrollIndivO'); cont.innerHTML=''
+  valObra.forEach((v,i)=>{
+    const row = document.createElement('div'); row.className='indiv-row'
+    const lbl = document.createElement('span'); lbl.className='ip-lbl'; lbl.textContent=(i+1)+'ª'
+    const pw = document.createElement('div'); pw.className='pfxw'
+    const pfx = document.createElement('span'); pfx.className='pfx'; pfx.textContent='R$'
+    const inp = document.createElement('input'); inp.type='text'; inp.inputMode='decimal'; inp.className='inp'
+    inp.value = brlN(v)
+    maskMoney(inp)
+    inp.addEventListener('input', ()=>{ valObra[i]=parseLive(inp.value); atualizaSomaO() })
+    inp.addEventListener('blur', ()=>{ valObra[i]=parseLive(inp.value); inp.value=brlN(valObra[i]); recalc() })
+    pw.appendChild(pfx); pw.appendChild(inp)
+    row.appendChild(lbl); row.appendChild(pw); cont.appendChild(row)
+  })
+  atualizaSomaO()
+}
+
+function renderIndivC(n, sugestao){
+  if(valChaves.length !== n){
+    const old = valChaves.slice()
+    valChaves = Array.from({length:n}, (_,i) => old[i] !== undefined ? old[i] : sugestao)
+  }
+  const cont = $('scrollIndivC'); cont.innerHTML=''
+  valChaves.forEach((v,i)=>{
+    const row = document.createElement('div'); row.className='indiv-row'
+    const lbl = document.createElement('span'); lbl.className='ip-lbl'; lbl.textContent=(i+1)+'ª'
+    const pw = document.createElement('div'); pw.className='pfxw'
+    const pfx = document.createElement('span'); pfx.className='pfx'; pfx.textContent='R$'
+    const inp = document.createElement('input'); inp.type='text'; inp.inputMode='decimal'; inp.className='inp'
+    inp.value = brlN(v)
+    maskMoney(inp)
+    inp.addEventListener('input', ()=>{ valChaves[i]=parseLive(inp.value); atualizaSomaC() })
+    inp.addEventListener('blur', ()=>{ valChaves[i]=parseLive(inp.value); inp.value=brlN(valChaves[i]); recalc() })
+    pw.appendChild(pfx); pw.appendChild(inp)
+    row.appendChild(lbl); row.appendChild(pw); cont.appendChild(row)
+  })
+  atualizaSomaC()
+}
+
+function atualizaSomaO(){
+  const soma = valObra.reduce((a,b)=>a+b,0)
+  $('somaIndivO').textContent = brl(soma)
+}
+function atualizaSomaC(){
+  const soma = valChaves.reduce((a,b)=>a+b,0)
+  $('somaIndivC').textContent = brl(soma)
+}
+
+function toggleIndivO(){
+  parcObraIndiv = !parcObraIndiv
+  $('tswIndivO').classList.toggle('on', parcObraIndiv)
+  $('toggleIndivO').classList.toggle('active', parcObraIndiv)
+  $('panelIndivO').classList.toggle('open', parcObraIndiv)
+  if(parcObraIndiv){
+    const nPO = Math.max(0,parseInt($('parcObra').value)||0)
+    const sugestao = parseLive($('parcObraVal').value)||0
+    renderIndivO(nPO, sugestao)
+  }
+  recalc()
+}
+
+function toggleIndivC(){
+  parcChavesIndiv = !parcChavesIndiv
+  $('tswIndivC').classList.toggle('on', parcChavesIndiv)
+  $('toggleIndivC').classList.toggle('active', parcChavesIndiv)
+  $('panelIndivC').classList.toggle('open', parcChavesIndiv)
+  if(parcChavesIndiv){
+    const nPC = Math.max(0,parseInt($('parcChaves').value)||0)
+    const sugestao = parseLive($('parcChavesVal').value)||0
+    renderIndivC(nPC, sugestao)
+  }
+  recalc()
+}
+
+function setDesc(t){
+  dTipo=t
+  $('btnDP').classList.toggle('on',t==='%')
+  $('btnDR').classList.toggle('on',t==='R$')
+  $('dPfx').style.display=t==='R$'?'':'none'
+  $('dSfx').style.display=t==='%'?'':'none'
+  $('descInput').style.paddingLeft=t==='R$'?'36px':'13px'
+  if(t==='R$'&&$('descInput').value==='0')$('descInput').value='0,00'
+  if(t==='%'&&pBRL($('descInput').value)===0)$('descInput').value='0'
+  recalc()
+}
+
+function setEnt(t){
+  const prev=eTipo; eTipo=t
+  $('btnAP').classList.toggle('on',t==='%')
+  $('btnAR').classList.toggle('on',t==='R$')
+  $('aPfx').style.display=t==='R$'?'':'none'
+  $('aSfx').style.display=t==='%'?'':'none'
+  $('entInput').style.paddingLeft=t==='R$'?'36px':'13px'
+  if(prev!==t){
+    const pr=parseLive($('precoCheio').value)-parseLive($('descInput').value)
+    const prFinal=Math.max(0,pr)
+    if(t==='R$'){const p=parseFloat($('entInput').value.replace(',','.'))||0; $('entInput').value=brlN(prFinal*p/100)}
+    else{const v=parseLive($('entInput').value); $('entInput').value=String(Math.round(prFinal>0?(v/prFinal)*10000:0)/100).replace('.',',')}
+  }
+  recalc()
+}
+
+function toggleCorr(){
+  corrAtiva=!corrAtiva
+  $('tswBtn').classList.toggle('on',corrAtiva)
+  $('corrOn').style.display=corrAtiva?'':'none'
+  $('corrOff').style.display=corrAtiva?'none':''
+  recalc()
+}
+
+function renderDatas(cId,qtd,arr,cb){
+  const c=$(cId); c.innerHTML=''
+  for(let i=0;i<qtd;i++){
+    const row=document.createElement('div'); row.className='idr'
+    const n=document.createElement('span'); n.className='idn'; n.textContent=(i+1)+'ª'
+    const inp=document.createElement('input'); inp.type='month'; inp.value=arr[i]||''; inp.className='inp'; inp.style.flex='1'
+    inp.addEventListener('change',()=>{arr[i]=inp.value; cb()})
+    row.appendChild(n); row.appendChild(inp); c.appendChild(row)
+  }
+}
+
+function gerarTabelaCorrigida(tbodyId, parcBase, nParc, ini, taxa){
+  const tb=$(tbodyId); tb.innerHTML=''
+  if(nParc<=0||parcBase<=0){tb.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--s4);padding:12px">Nenhuma parcela para exibir</td></tr>'; return}
+  for(let i=1;i<=nParc;i++){
+    const mes=addM(ini,i-1)
+    const parcCorr=parcBase*Math.pow(1+taxa,i)
+    const parcPrev=i===1?parcBase:parcBase*Math.pow(1+taxa,i-1)
+    const delta=parcCorr-parcPrev
+    const isAnual=(i%12===0||i===nParc)
+    const tr=document.createElement('tr')
+    if(isAnual)tr.className='pc-yr'
+    const deltaFmt=taxa>0?`<span style="color:#dc2626;font-size:11px">+${brl(delta)}</span>`:`<span style="color:var(--s4);font-size:11px">—</span>`
+    tr.innerHTML=`<td>${fMA(mes)}</td><td><strong>${brl(parcCorr)}</strong></td><td>${deltaFmt}</td>`
+    tb.appendChild(tr)
+  }
+}
+
+function recalc(){
+  const pCheio=parseLive($('precoCheio').value)
+  let descR=0
+  if(dTipo==='%'){const p=Math.min(100,pPct($('descInput').value)); descR=pCheio*p/100}
+  else{descR=Math.min(parseLive($('descInput').value),pCheio)}
+  const descP=pCheio>0?(descR/pCheio)*100:0
+  const preco=Math.max(0,pCheio-descR)
+  if(preco>0){$('precoFinal').value=brl(preco); $('precoFinal').placeholder=''}
+  else{$('precoFinal').value=''; $('precoFinal').placeholder='Informe o preço de tabela'}
+  $('ecoLbl').style.display=descR>0?'':'none'
+  if(descR>0)$('ecoLbl').textContent='💰 Economia: '+brl(descR)+' ('+p2(descP)+')'
+  const tam=parseFloat($('tamanho').value)||0
+  if(tam>0&&preco>0){$('m2help').style.display=''; $('m2help').textContent=brl(preco/tam)+' / m²'; $('pillM2').style.display=''; $('pillM2').textContent=brl(preco/tam)+'/m²'}
+  else{$('m2help').style.display='none'; $('pillM2').style.display='none'}
+
+  const pO=parseInt($('pctObra').value)||0, pC=100-pO
+  $('lblObra').textContent=pO+'%'
+  $('distOk').textContent='✅ '+pO+'% + '+pC+'%'
+  $('badgeO').textContent=pO+'%'
+  $('badgeC').textContent=pC+'%'
+  $('dbP').style.width=pO+'%'; $('dbP').textContent='🏗️ '+pO+'%'
+  $('dbC').textContent='🔑 '+pC+'%'
+  $('pctObra').style.background=`linear-gradient(90deg,#3b82f6 ${pO}%,#e2e8f0 ${pO}%)`
+  const totO=preco*pO/100, totC=preco*pC/100
+
+  let entV,entP
+  if(eTipo==='%'){entP=Math.min(100,pPct($('entInput').value)); entV=preco*entP/100}
+  else{entV=Math.min(parseLive($('entInput').value),preco); entP=preco>0?(entV/preco)*100:0}
+  $('entValor').value=brl(entV)
+  $('entEquiv').style.display=(eTipo==='R$'&&preco>0)?'':'none'
+  if(eTipo==='R$'&&preco>0)$('entEquiv').textContent='Equivale a '+p2(entP)+' do imóvel'
+
+  const nPO=Math.max(0,parseInt($('parcObra').value)||0)
+  const qIO=Math.max(0,Math.min(10,parseInt($('intObraQtd').value)||0))
+  const vIO=parseLive($('intObraVal').value), tIO=vIO*qIO
+  const rawPOV=nPO>0?(totO-entV-tIO)/nPO:0
+  const pOV=Math.max(0,rawPOV)
+  const iniO=$('iniObra').value, fimO=nPO>0?addM(iniO,nPO-1):iniO
+
+  // Mensais Fase 1 — modo individual ou uniforme
+  let oMensTotal
+  if(parcObraIndiv){
+    if(valObra.length !== nPO){ renderIndivO(nPO, pOV) }
+    oMensTotal = valObra.reduce((a,b)=>a+b,0)
+    atualizaSomaO()
+  } else {
+    oMensTotal = pOV * nPO
+  }
+
+  if(preco>0) $('totalObra').value=brl(totO); else $('totalObra').value='—'
+  if(nPO>0&&preco>0){
+    if(rawPOV<0){$('parcObraVal').value='⚠️ Entrada excede o total da Fase 1'; $('parcObraVal').style.color='var(--r6)'}
+    else{$('parcObraVal').value=brl(pOV)+' / mês (sugerido)'; $('parcObraVal').style.color=''}
+  } else { $('parcObraVal').value='—'; $('parcObraVal').style.color='' }
+  $('fimObra').value=fMA(fimO)
+
+  const nPC=Math.max(0,parseInt($('parcChaves').value)||0)
+  const qIC=Math.max(0,Math.min(10,parseInt($('intChavesQtd').value)||0))
+  const vIC=parseLive($('intChavesVal').value), tIC=vIC*qIC
+  const rawPCV=nPC>0?(totC-tIC)/nPC:0
+  const pCV=Math.max(0,rawPCV)
+  const iniC=$('iniChaves').value, fimC=nPC>0?addM(iniC,nPC-1):iniC
+
+  // Mensais Fase 2 — modo individual ou uniforme
+  let cMensTotal
+  if(parcChavesIndiv){
+    if(valChaves.length !== nPC){ renderIndivC(nPC, pCV) }
+    cMensTotal = valChaves.reduce((a,b)=>a+b,0)
+    atualizaSomaC()
+  } else {
+    cMensTotal = pCV * nPC
+  }
+
+  if(preco>0) $('totalChaves').value=brl(totC); else $('totalChaves').value='—'
+  if(nPC>0&&preco>0){
+    if(rawPCV<0){$('parcChavesVal').value='⚠️ Intermediárias excedem o total da Fase 2'; $('parcChavesVal').style.color='var(--r6)'}
+    else{$('parcChavesVal').value=brl(pCV)+' / mês (sugerido)'; $('parcChavesVal').style.color=''}
+  } else { $('parcChavesVal').value='—'; $('parcChavesVal').style.color='' }
+  $('fimChaves').value=fMA(fimC)
+
+  const renda=parseLive($('renda').value)
+  const primParc = parcObraIndiv && valObra.length>0 ? valObra[0] : pOV
+  const comp=renda>0?(primParc/renda)*100:0
+  const viavel=comp<=30&&preco>0
+
+  $('kImovel').textContent=preco>0?brl(preco):'—'
+  $('kImovelSub').style.display=descR>0?'':'none'
+  if(descR>0)$('kImovelSub').textContent='🏷️ Desconto: '+brl(descR)
+  $('kPre').textContent=preco>0?brl(totO):'—'
+  $('kPreSub').textContent=preco>0?pO+'% do valor':''
+  $('kPos').textContent=preco>0?brl(totC):'—'
+  $('kPosSub').textContent=preco>0?pC+'% do valor':''
+  const total=entV+oMensTotal+tIO+cMensTotal+tIC
+  $('kNom').textContent=preco>0?brl(total):'—'
+  const eq=Math.abs(total-preco)<1
+  $('kNomSub').textContent=preco>0?(eq?'✅ Equilibrado':'⚠️ Dif: '+brl(total-preco)):''
+
+  $('dAto').textContent=brl(entV)+' — à vista'
+  $('dMensO').textContent=nPO+(parcObraIndiv?' parcelas individuais':' x de '+brl(pOV))+' · '+fMA(iniO)+' → '+fMA(fimO)
+  $('dMensC').textContent=nPC+(parcChavesIndiv?' parcelas individuais':' x de '+brl(pCV))+' · '+fMA(iniC)+' → '+fMA(fimC)
+  let intOHtml='', intCHtml=''
+  for(let i=0;i<qIO;i++){
+    const dt=dO[i]?fMA(dO[i]):'automático'
+    intOHtml+=`<div class="dates-row"><span class="dates-lbl">📌 Interm. Obra ${i+1}ª</span><span class="dates-val">${brl(vIO)} · ${dt}</span></div>`
+  }
+  for(let i=0;i<qIC;i++){
+    const dt=dC[i]?fMA(dC[i]):'automático'
+    intCHtml+=`<div class="dates-row"><span class="dates-lbl">📌 Interm. Chaves ${i+1}ª</span><span class="dates-val">${brl(vIC)} · ${dt}</span></div>`
+  }
+  $('dIntObraRows').innerHTML=intOHtml
+  $('dIntChavesRows').innerHTML=intCHtml
+
+  $('badgeViavel').className='pill '+(viavel?'pg':'pr')
+  $('badgeViavel').textContent=viavel?'✅ Viável':'⚠️ Revisar'
+
+  $('rTotO').textContent=brl(totO)
+  $('rEntLbl').textContent='💵 Entrada — '+p1(entP)
+  $('rEntVal').textContent=brl(entV)
+  $('rMensOLbl').textContent='📅 '+nPO+(parcObraIndiv?' parcelas ind.':'x Mensais')
+  $('rMensOVal').textContent=brl(oMensTotal)
+  $('rowIO').style.display=qIO>0?'':'none'
+  $('rIntOLbl').textContent='📌 '+qIO+'x Interm.'
+  $('rIntOVal').textContent=brl(vIO)+' cada'
+  $('rSubO').textContent=brl(entV+oMensTotal+tIO)
+  $('rTotC').textContent=brl(totC)
+  $('rMensCLbl').textContent='📅 '+nPC+(parcChavesIndiv?' parcelas ind.':'x Mensais')
+  $('rMensCVal').textContent=brl(cMensTotal)
+  $('rowIC').style.display=qIC>0?'':'none'
+  $('rIntCLbl').textContent='📌 '+qIC+'x Interm.'
+  $('rIntCVal').textContent=brl(vIC)+' cada'
+  $('rSubC').textContent=brl(cMensTotal+tIC)
+
+  let pO2=pill('📅 '+fMA(iniO)+'→'+fMA(fimO),'pb')
+  for(let i=0;i<qIO;i++) pO2+=pill('📌 '+(i+1)+'ª: '+fMA(dO[i]),'ps')
+  $('pillsO').innerHTML=pO2
+  let pC2=pill('📅 '+fMA(iniC)+'→'+fMA(fimC),'po')
+  for(let i=0;i<qIC;i++) pC2+=pill('📌 '+(i+1)+'ª: '+fMA(dC[i]),'ps')
+  $('pillsC').innerHTML=pC2
+
+  $('rTotal').textContent=preco>0?brl(total):'—'
+
+  const comps=[['💵 Entrada',entV,'#1d4ed8'],['🏗️ Parc. Obra',oMensTotal,'#3b82f6'],['📌 Int. Obra',tIO,'#0ea5e9'],['🔑 Parc. Chaves',cMensTotal,'#f97316'],['📌 Int. Chaves',tIC,'#fbbf24']]
+  $('composicao').innerHTML=comps.map(([l,v,c])=>{
+    const p=total>0?(v/total)*100:0
+    return `<div class="ci"><div class="cr"><span>${l}</span><span>${brl(v)} <span style="color:var(--s4)">(${p1(p)})</span></span></div><div class="cbg"><div class="cf" style="width:${p}%;background:${c}"></div></div></div>`
+  }).join('')
+
+  $('rCompL').textContent=brl(primParc)+' ('+p1(comp)+')'
+  $('rCompB').style.width=Math.min(comp,100)+'%'
+  $('rCompB').className='pf '+(comp<=30?'g':comp<=40?'o':'r')
+  $('rCompP').className='pill '+(viavel?'pg':'pr')
+  $('rCompP').textContent=viavel?'✅ '+p1(comp)+' — OK':'⚠️ '+p1(comp)+' — acima de 30%'
+
+  $('tlAto').textContent=brl(entV)
+  $('tlOQ').textContent=nPO+'x'
+  $('tlO').textContent=fMA(iniO)+'→'+fMA(fimO)
+  $('tlCQ').textContent=nPC+'x'
+  $('tlC').textContent=fMA(iniC)+'→'+fMA(fimC)
+
+  $('blocoCorr').style.display=corrAtiva?'':'none'
+  $('kCorrCard').style.display=corrAtiva?'':'none'
+
+  if(corrAtiva){
+    const incc=pPct($('incc').value)/100
+    const igpm=pPct($('igpm').value)/100
+
+    // Para correção usa pOV/pCV uniformes (base para projeção)
+    const oSerie=fSerie(incc,nPO)*pOV
+    const p1O=pOV*(1+incc), pUltO=pOV*Math.pow(1+incc,nPO)
+    let iOCorr=0
+    for(let i=0;i<qIO;i++){const ms=dO[i]?mDiff(iniO,dO[i]):12*(i+1); iOCorr+=vIO*Math.pow(1+incc,Math.max(0,ms))}
+
+    const cSerie=fSerie(igpm,nPC)*pCV
+    const p1C=pCV*(1+igpm), pUltC=pCV*Math.pow(1+igpm,nPC)
+    let iCCorr=0
+    for(let i=0;i<qIC;i++){const ms=dC[i]?mDiff(iniC,dC[i]):12*(i+1); iCCorr+=vIC*Math.pow(1+igpm,Math.max(0,ms))}
+
+    const totCorr=entV+oSerie+iOCorr+cSerie+iCCorr
+    const acr=totCorr-total
+
+    gerarTabelaCorrigida('pcObraTbody',pOV,nPO,iniO,incc)
+    gerarTabelaCorrigida('pcChavesTbody',pCV,nPC,iniC,igpm)
+
+    $('pillsCorr').innerHTML=
+      `<span style="background:#6d28d9;color:#fff;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700">INCC ${$('incc').value}%</span>
+       <span style="background:#7c3aed;color:#fff;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700">IGPM ${$('igpm').value}%</span>`
+
+    const lnh=(l,v,b)=>`<div style="display:flex;justify-content:space-between${b?';font-weight:700':''}"><span>${l}</span><span>${v}</span></div>`
+    $('corrF1').innerHTML='<p style="font-weight:700;color:var(--b7);margin-bottom:4px">🏗️ Fase 1 (INCC)</p>'+
+      lnh('1ª parcela corrigida',brl(p1O))+lnh(`Última parcela (${nPO}ª)`,brl(pUltO))+lnh('Total Fase 1 corrigido',brl(entV+oSerie+iOCorr),true)
+    $('corrF2').innerHTML='<p style="font-weight:700;color:var(--o6);margin-bottom:4px">🔑 Fase 2 (IGPM)</p>'+
+      lnh('1ª parcela corrigida',brl(p1C))+lnh(`Última parcela (${nPC}ª)`,brl(pUltC))+lnh('Total Fase 2 corrigido',brl(cSerie+iCCorr),true)
+    $('totalCorr').textContent=brl(totCorr)
+    $('acrescimo').textContent='Acréscimo: '+brl(acr)+' ('+( total>0?p1((acr/total)*100):'0%')+') sobre o nominal'
+
+    $('kCorr').textContent=brl(totCorr)
+    $('kCorrSub').textContent='Acréscimo: +'+brl(acr)
+
+    window.SC={p1O,pUltO,p1C,pUltC,totCorr,acr,oSerie,cSerie,iOCorr,iCCorr,pOV,pCV}
+  } else {
+    window.SC=null
+    $('pcObraTbody').innerHTML=''
+    $('pcChavesTbody').innerHTML=''
+  }
+
+  window.S={preco,pCheio,descR,descP,pO,pC,totO,totC,entV,entP,nPO,pOV,oMensTotal,iniO,fimO,qIO,vIO,tIO,nPC,pCV,cMensTotal,iniC,fimC,qIC,vIC,tIC,total,parcObraIndiv,parcChavesIndiv}
+}
+
+/* ============================================================
+   PDF
+   ============================================================ */
+function abrirPdf(){
+  const ok=corrAtiva&&window.SC
+  $('pCorr').disabled=!ok; $('pCorr').checked=!!ok
+  $('lblPC').style.opacity=ok?'1':'.4'
+  $('modalPdf').classList.add('open')
+}
+function fPdf(e){ if(e.target===$('modalPdf'))$('modalPdf').classList.remove('open') }
+
+function gerarPdf(){
+  recalc()
+  const s=window.S,sc=window.SC
+  const num=Math.random().toString(36).substring(2,8).toUpperCase()
+  const agora=new Date()
+  let body=''
+
+  if($('pCliente').checked){
+    body+=`<h2>👤 Cliente</h2><table class="cli">
+      <tr><td>Cliente</td><td>${$('nome').value}</td></tr>
+      <tr><td>Empreendimento</td><td>${$('empreendimento').value}</td></tr>
+      <tr><td>Unidade</td><td>${$('unidade').value}</td></tr>
+      <tr><td>Renda Mensal</td><td>${brl(parseLive($('renda').value))}</td></tr>
+      ${s.descR>0?`<tr><td>Preço de Tabela</td><td>${brl(s.pCheio)}</td></tr><tr><td>Desconto</td><td>${brl(s.descR)} (${p2(s.descP)})</td></tr>`:''}
+    </table>`
+  }
+  if($('pResumo').checked){
+    body+=`<h2>💰 Resumo</h2><div class="cards">
+      <div class="cp"><div class="cl">Valor do Imóvel</div><div class="cv">${brl(s.preco)}</div></div>
+      <div class="cp"><div class="cl">Pré-Chaves (${s.pO}%)</div><div class="cv">${brl(s.totO)}</div></div>
+      <div class="cp"><div class="cl">Pós-Chaves (${s.pC}%)</div><div class="cv or">${brl(s.totC)}</div></div>
+    </div>`
+  }
+  if($('pF1').checked){
+    let rows=''
+    if(s.parcObraIndiv && valObra.length>0){
+      rows+=valObra.map((v,i)=>`<tr><td>${i+1}ª Parcela</td><td>${fMA(addM(s.iniO,i))}</td><td class="r">${brl(v)}</td></tr>`).join('')
+    }
+    let intRows=''
+    for(let i=0;i<s.qIO;i++) intRows+=`<tr><td>${i+1}ª Intermediária</td><td>${fLong(dO[i])}</td><td class="r">${brl(s.vIO)}</td></tr>`
+    body+=`<h2>🏗️ Fase 1 — Obra (${s.pO}%)</h2>
+      <table><tr><th>Descrição</th><th>Período</th><th class="r">Valor</th></tr>
+        <tr><td>Entrada (ATO) — ${p1(s.entP)}</td><td>À vista</td><td class="r">${brl(s.entV)}</td></tr>
+        ${s.parcObraIndiv && rows ? rows : `<tr><td>${s.nPO}x Mensais</td><td>${fMA(s.iniO)} a ${fMA(s.fimO)}</td><td class="r">${brl(s.pOV)}</td></tr>`}
+        ${intRows}<tr class="tot"><td colspan="2">Total Fase 1</td><td class="r">${brl(s.entV+s.oMensTotal+s.tIO)}</td></tr>
+      </table>`
+  }
+  if($('pF2').checked){
+    let rows=''
+    if(s.parcChavesIndiv && valChaves.length>0){
+      rows+=valChaves.map((v,i)=>`<tr><td>${i+1}ª Parcela</td><td>${fMA(addM(s.iniC,i))}</td><td class="r">${brl(v)}</td></tr>`).join('')
+    }
+    let intRows=''
+    for(let i=0;i<s.qIC;i++) intRows+=`<tr><td>${i+1}ª Intermediária</td><td>${fLong(dC[i])}</td><td class="r">${brl(s.vIC)}</td></tr>`
+    body+=`<h2 class="or">🔑 Fase 2 — Chaves (${s.pC}%)</h2>
+      <table><tr><th>Descrição</th><th>Período</th><th class="r">Valor</th></tr>
+        ${s.parcChavesIndiv && rows ? rows : `<tr><td>${s.nPC}x Mensais</td><td>${fMA(s.iniC)} a ${fMA(s.fimC)}</td><td class="r">${brl(s.pCV)}</td></tr>`}
+        ${intRows}<tr class="tot"><td colspan="2">Total Fase 2</td><td class="r">${brl(s.cMensTotal+s.tIC)}</td></tr>
+      </table>`
+  }
+  if($('pQuadro').checked){
+    body+=`<h2>📊 Quadro Geral</h2>
+      <table><tr><th>Descrição</th><th>Qtd</th><th class="r">Valor Unit.</th><th class="r">Total</th></tr>
+        <tr><td>Entrada (ATO)</td><td>1x</td><td class="r">${brl(s.entV)}</td><td class="r">${brl(s.entV)}</td></tr>
+        <tr><td>Parcelas Obra${s.parcObraIndiv?' (individuais)':''}</td><td>${s.nPO}x</td><td class="r">${s.parcObraIndiv?'variável':brl(s.pOV)}</td><td class="r">${brl(s.oMensTotal)}</td></tr>
+        <tr><td>Interm. Obra</td><td>${s.qIO}x</td><td class="r">${brl(s.vIO)}</td><td class="r">${brl(s.tIO)}</td></tr>
+        <tr><td>Parcelas Chaves${s.parcChavesIndiv?' (individuais)':''}</td><td>${s.nPC}x</td><td class="r">${s.parcChavesIndiv?'variável':brl(s.pCV)}</td><td class="r">${brl(s.cMensTotal)}</td></tr>
+        <tr><td>Interm. Chaves</td><td>${s.qIC}x</td><td class="r">${brl(s.vIC)}</td><td class="r">${brl(s.tIC)}</td></tr>
+        <tr class="tot"><td colspan="3">TOTAL GERAL</td><td class="r">${brl(s.total)}</td></tr>
+      </table>`
+  }
+  if($('pCorr').checked&&sc){
+    body+=`<h2>📈 Correção (INCC ${$('incc').value}% | IGPM ${$('igpm').value}% a.m.)</h2>
+      <table><tr><th>Descrição</th><th class="r">Valor</th></tr>
+        <tr><td>1ª parcela obra corrigida</td><td class="r">${brl(sc.p1O)}</td></tr>
+        <tr><td>Última parcela obra (${s.nPO}ª)</td><td class="r">${brl(sc.pUltO)}</td></tr>
+        <tr><td>1ª parcela chaves corrigida</td><td class="r">${brl(sc.p1C)}</td></tr>
+        <tr><td>Última parcela chaves (${s.nPC}ª)</td><td class="r">${brl(sc.pUltC)}</td></tr>
+        <tr class="tot"><td>TOTAL CORRIGIDO (acréscimo ${brl(sc.acr)})</td><td class="r">${brl(sc.totCorr)}</td></tr>
+      </table>`
+  }
+
+  const css=`body{font-family:Arial,sans-serif;color:#1e293b;margin:28px;font-size:12px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1e3a8a;padding-bottom:10px}
+h1{color:#1e3a8a;font-size:20px;margin:0}.sub{color:#64748b;font-size:11px}.num{color:#2563eb;font-weight:bold}
+h2{color:#1e3a8a;font-size:13px;border-bottom:2px solid #cbd5e1;padding-bottom:4px;margin:18px 0 5px}h2.or{color:#c2410c}
+table{width:100%;border-collapse:collapse;margin-top:5px}
+th{background:#1e40af;color:#fff;text-align:left;padding:7px 8px;font-size:11px}th.r,td.r{text-align:right}
+td{padding:7px 8px;border-bottom:1px solid #e2e8f0;font-size:11px}tr:nth-child(odd) td{background:#f8fafc}
+.tot td{background:#f1f5f9!important;font-weight:bold;font-size:12px}
+.cli td:last-child{text-align:right;font-weight:bold}.cli td:first-child{color:#64748b}
+.cards{display:flex;border:1px solid #e2e8f0;margin-top:5px}.cp{flex:1;text-align:center;padding:10px 8px;border-right:1px solid #e2e8f0}.cp:last-child{border-right:none}
+.cl{font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:1px}.cv{font-size:15px;font-weight:bold;color:#1e3a8a;margin-top:3px}.cv.or{color:#ea580c}
+.aviso{background:#fefce8;border:1px solid #fde047;color:#a16207;padding:8px;font-size:10px;margin-top:18px;border-radius:4px}
+.foot{border-top:3px solid #1e3a8a;margin-top:18px;padding-top:6px;font-size:9px;color:#94a3b8;display:flex;justify-content:space-between}
+.btn-back{display:inline-flex;align-items:center;gap:6px;margin:14px 0;padding:9px 18px;background:#1d4ed8;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:Arial,sans-serif}
+.btn-back:hover{background:#1e40af}
+@media print{.btn-back{display:none!important}}`
+
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Proposta — SimulaConstrutora PRO</title><style>${css}</style></head><body>
+<button class="btn-back" onclick="window.close()">← Voltar</button>
+<div class="hdr"><div><h1>🏗️ Proposta de Financiamento</h1><div class="sub">Direto com a Construtora</div></div><div class="num">Proposta #${num}</div></div>
+${body}
+<div class="aviso">⚠️ Proposta ilustrativa. Valores sujeitos a reajuste pelo INCC/IGPM. Condições conforme contrato.</div>
+<div class="foot"><span>SimulaConstrutora PRO</span><span>${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+<scri`+`pt>window.onload=function(){window.print()}<\/scri`+`pt></body></html>`
+
+  const w=window.open('','_blank')
+  if(w){w.document.write(html);w.document.close()}
+  $('modalPdf').classList.remove('open')
+}
+
+/* ============================================================
+   WHATSAPP
+   ============================================================ */
+function copiarWA(){
+  const s=window.S, ok=corrAtiva&&window.SC
+  const linhas=[
+    '🏢 *SIMULAÇÃO IMOBILIÁRIA*','',
+    `👤 Cliente: ${$('nome').value}`,
+    `🏗️ Empreendimento: ${$('empreendimento').value}`,
+    `🏠 Unidade: ${$('unidade').value}`,'',
+    `💰 Valor do Imóvel: ${brl(s.preco)}`,
+    s.descR>0?`🏷️ Desconto: ${brl(s.descR)} (${p2(s.descP)})`:null,'',
+    '🏗️ *DURANTE A OBRA*',
+    `💵 Entrada (ATO): ${brl(s.entV)} (${p1(s.entP)})`,
+    s.parcObraIndiv?`📅 Parcelas: ${s.nPO}x individuais (total ${brl(s.oMensTotal)})`:`📅 Mensais: ${s.nPO}x de ${brl(s.pOV)}`,
+    `   📆 Período: ${fMA(s.iniO)} a ${fMA(s.fimO)}`,
+    s.qIO>0?`📌 Intermediárias: ${s.qIO}x de ${brl(s.vIO)}`:null,
+    ...Array.from({length:s.qIO},(_,i)=>`   ${i+1}ª: ${dO[i]?fMA(dO[i]):'automático'}`),
+    '',
+    '🔑 *PÓS-CHAVES*',
+    s.parcChavesIndiv?`📅 Parcelas: ${s.nPC}x individuais (total ${brl(s.cMensTotal)})`:`📅 Mensais: ${s.nPC}x de ${brl(s.pCV)}`,
+    `   📆 Período: ${fMA(s.iniC)} a ${fMA(s.fimC)}`,
+    s.qIC>0?`📌 Intermediárias: ${s.qIC}x de ${brl(s.vIC)}`:null,
+    ...Array.from({length:s.qIC},(_,i)=>`   ${i+1}ª: ${dC[i]?fMA(dC[i]):'automático'}`),
+    '',
+    `💰 Total Nominal: ${brl(s.total)}`,
+    ok?`📈 Total Corrigido: ${brl(window.SC.totCorr)} (INCC ${$('incc').value}% / IGPM ${$('igpm').value}%)`:null,'',
+    `📅 ${new Date().toLocaleDateString('pt-BR')} · SimulaConstrutora PRO`
+  ]
+  const txt=linhas.filter(l=>l!==null).join('\n')
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('✅ Copiado! Cole no WhatsApp.'))}
+  else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ Copiado!')}
+}
+
+/* ============================================================
+   SALVAR / NOVA
+   ============================================================ */
+function salvar(){
+  const sims=JSON.parse(localStorage.getItem('simulacoes')||'[]')
+  sims.push({data:new Date().toISOString(),nome:$('nome').value,resumo:$('rTotal').textContent})
+  localStorage.setItem('simulacoes',JSON.stringify(sims))
+  $('badgeSalvas').textContent=sims.length
+  alert('✅ Simulação salva!')
+}
+
+function salvarSim(){
+  recalc()
+  const s=window.S
+  const sims=JSON.parse(localStorage.getItem('simulacoes')||'[]')
+  const sim={
+    data:new Date().toISOString(),
+    nome:$('nome').value||'(sem nome)',
+    empreendimento:$('empreendimento').value,
+    unidade:$('unidade').value,
+    total:s.total,
+    resumo:$('rTotal').textContent,
+    preco:s.preco
+  }
+  sims.push(sim)
+  localStorage.setItem('simulacoes',JSON.stringify(sims))
+  $('badgeSalvas').textContent=sims.length
+  alert(`✅ Simulação de ${$('nome').value||'cliente'} salva!\n💰 Total: ${brl(s.total)}\n\n${sims.length} simulação(ões) salva(s) no dispositivo.`)
+}
+
+function nova(){ if(confirm('Iniciar nova simulação? Os dados atuais serão limpos.'))location.reload() }
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+// Money mask — todos os campos .money
+document.querySelectorAll('.money').forEach(el=>{
+  maskMoney(el)
+  el.addEventListener('blur',()=>{
+    const v=parseLive(el.value)
+    el.value=v>0?brlN(v):''
+    recalc()
+  })
+  el.addEventListener('input', ()=>recalc())
+})
+
+// Percentual mask — campos .pct (INCC, IGPM)
+document.querySelectorAll('.pct').forEach(el=>{
+  maskPct(el)
+  el.addEventListener('input', ()=>recalc())
+})
+
+// Desconto e Entrada — mask conforme tipo
+$('descInput').addEventListener('input',()=>{
+  if(dTipo==='R$'){
+    let raw=$('descInput').value.replace(/\D/g,'')
+    if(raw){let n=parseInt(raw,10)/100; $('descInput').value=n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  } else {
+    let v=$('descInput').value.replace(/[^0-9,]/g,'')
+    $('descInput').value=v
+  }
+  recalc()
+})
+$('descInput').addEventListener('blur',()=>{
+  if(dTipo==='R$'){const v=parseLive($('descInput').value); $('descInput').value=v>0?brlN(v):'0,00'}
+  else{const n=parseFloat($('descInput').value.replace(',','.')); $('descInput').value=isNaN(n)?'0':String(Math.max(0,n)).replace('.',',')}
+  recalc()
+})
+
+$('entInput').addEventListener('input',()=>{
+  if(eTipo==='R$'){
+    let raw=$('entInput').value.replace(/\D/g,'')
+    if(raw){let n=parseInt(raw,10)/100; $('entInput').value=n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  } else {
+    let v=$('entInput').value.replace(/[^0-9,]/g,'')
+    $('entInput').value=v
+  }
+  recalc()
+})
+$('entInput').addEventListener('blur',()=>{
+  if(eTipo==='R$'){const v=parseLive($('entInput').value); $('entInput').value=v>0?brlN(v):'0,00'}
+  recalc()
+})
+
+// Outros inputs
+document.querySelectorAll('input:not(.money):not(.pct)').forEach(el=>{
+  if(el.id==='descInput'||el.id==='entInput'||el.id==='loginEmail'||el.id==='loginSenha'||el.id==='regNome'||el.id==='regEmail'||el.id==='regSenha'||el.id==='regSenha2'||el.id==='recEmail') return
+  el.addEventListener('input',()=>{
+    if(el.id==='intObraQtd') renderDatas('dtObra',Math.max(0,Math.min(10,parseInt(el.value)||0)),dO,recalc)
+    if(el.id==='intChavesQtd') renderDatas('dtChaves',Math.max(0,Math.min(10,parseInt(el.value)||0)),dC,recalc)
+    if(el.id==='parcObra' && parcObraIndiv){ const n=Math.max(0,parseInt(el.value)||0); renderIndivO(n,parseLive($('parcObraVal').value)||0) }
+    if(el.id==='parcChaves' && parcChavesIndiv){ const n=Math.max(0,parseInt(el.value)||0); renderIndivC(n,parseLive($('parcChavesVal').value)||0) }
+    recalc()
+  })
+})
+
+window.App={setDesc,setEnt,toggleCorr,salvar,salvarSim,nova,abrirPdf,fPdf,gerarPdf,copiarWA,toggleIndivO,toggleIndivC}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+Login.init()
+$('badgeSalvas').textContent=JSON.parse(localStorage.getItem('simulacoes')||'[]').length
+renderDatas('dtObra',3,dO,recalc)
+renderDatas('dtChaves',3,dC,recalc)
+recalc()
+$('precoFinal').value=''
+</script>
+</body>
+</html>

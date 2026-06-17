@@ -1,0 +1,25 @@
+{
+  "name": "SimulaConstrutora - Financiamento Direto",
+  "short_name": "SimulaConstrutora",
+  "description": "Simulador de financiamento direto com a construtora",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#003E73",
+  "theme_color": "#005CA9",
+  "categories": ["finance", "business"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23005CA9'/%3E%3Crect x='40' y='40' width='432' height='432' rx='80' fill='%23003E73'/%3E%3Ctext x='256' y='200' text-anchor='middle' font-size='120' font-family='Arial' font-weight='bold' fill='white'%3E🏗️%3C/text%3E%3Ctext x='256' y='310' text-anchor='middle' font-size='48' font-family='Arial' font-weight='bold' fill='%23F37021'%3ESimula%3C/text%3E%3Ctext x='256' y='370' text-anchor='middle' font-size='36' font-family='Arial' font-weight='bold' fill='white'%3EConstrutora%3C/text%3E%3Ctext x='256' y='430' text-anchor='middle' font-size='60' fill='%23F37021'%3E━━━━━━%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23005CA9'/%3E%3Crect x='40' y='40' width='432' height='432' rx='80' fill='%23003E73'/%3E%3Ctext x='256' y='200' text-anchor='middle' font-size='120' font-family='Arial' font-weight='bold' fill='white'%3E🏗️%3C/text%3E%3Ctext x='256' y='310' text-anchor='middle' font-size='48' font-family='Arial' font-weight='bold' fill='%23F37021'%3ESimula%3C/text%3E%3Ctext x='256' y='370' text-anchor='middle' font-size='36' font-family='Arial' font-weight='bold' fill='white'%3EConstrutora%3C/text%3E%3Ctext x='256' y='430' text-anchor='middle' font-size='60' fill='%23F37021'%3E━━━━━━%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
